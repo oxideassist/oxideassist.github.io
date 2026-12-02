@@ -760,8 +760,8 @@ document.addEventListener('click',async e=>{
  if(dp){dp.prompt();try{await dp.userChoice}catch(x){}dp=null;const b=document.getElementById('inst');if(b)b.remove();return}
  toast(IOS?(LG?'Tap Share → “Add to Home Screen”.':'Нажми «Поделиться» → «На экран “Домой”».'):(LG?'Open the browser menu (⋮) → “Install app” / “Add to Home screen”.':'Открой меню браузера (⋮) → «Установить приложение» / «Добавить на главный экран».'));
 });
-function save(){if(!STD())return;try{localStorage.setItem(KEY,JSON.stringify({cart,inv,slots,mode,oneU,tab,act,sel,showDoubles}))}catch(e){}}
-function load(){if(!STD())return;try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
+function save(){try{localStorage.setItem(KEY,JSON.stringify({cart,inv,slots,mode,oneU,tab,act,sel,showDoubles}))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(!s)return;
  Object.keys(cart).forEach(k=>delete cart[k]);Object.assign(cart,s.cart||{});
  Object.keys(inv).forEach(k=>delete inv[k]);Object.assign(inv,s.inv||{});
  slots.length=0;(s.slots||[]).forEach(x=>slots.push(x));
