@@ -750,18 +750,25 @@ try{
  [['theme-color','#000000'],['apple-mobile-web-app-capable','yes'],['mobile-web-app-capable','yes'],['apple-mobile-web-app-title','OXIDE ASSIST']].forEach(p=>{const m=document.createElement('meta');m.name=p[0];m.content=p[1];document.head.appendChild(m)});
 }catch(e){}
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn()});
-window.addEventListener('appinstalled',()=>{dp=null;const b=document.getElementById('inst');if(b)b.remove()});
+window.addEventListener('appinstalled',()=>{dp=null;rmInst()});
 function btn(){
- if(STD())return;const h=document.getElementById('hd');if(!h||document.getElementById('inst'))return;
- const b=document.createElement('span');b.id='inst';b.setAttribute('role','button');b.tabIndex=0;
- b.textContent=LG?'📲 Install app':'📲 Установить';
- b.style.cssText='cursor:pointer;font:600 13px var(--b);padding:7px 12px;border-radius:999px;background:var(--ac);color:var(--onac);white-space:nowrap';
- h.appendChild(b);
+ if(STD())return;const v=document.getElementById('v');if(!v)return;
+ let r=document.getElementById('instRow');
+ if(!r){
+  r=document.createElement('div');r.id='instRow';r.style.cssText='display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:4px 0 16px';
+  const b=document.createElement('span');b.id='inst';b.setAttribute('role','button');b.tabIndex=0;
+  b.style.cssText='cursor:pointer;font:600 14px var(--b);padding:10px 16px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;background:var(--ac);color:var(--onac);white-space:nowrap';
+  const c=document.createElement('small');c.id='instCap';c.style.cssText='font:400 .8rem var(--b);color:var(--mu)';
+  r.appendChild(b);r.appendChild(c);v.parentNode.insertBefore(r,v);
+ }
+ document.getElementById('inst').textContent=LG?'📲 Install web version':'📲 Установить веб-версию';
+ document.getElementById('instCap').textContent=LG?'Just adds an icon to your home screen':'Просто иконка на главный экран';
 }
+const rmInst=()=>{const r=document.getElementById('instRow');if(r)r.remove()};
 function toast(t){const o=document.getElementById('instT');if(o)o.remove();const d=document.createElement('div');d.id='instT';d.textContent=t;d.style.cssText='position:fixed;left:12px;right:12px;bottom:84px;z-index:99;background:#1b100b;color:#fff;border:1px solid #e2540b;border-radius:14px;padding:14px 16px;font:500 14px/1.4 var(--b);text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),9000)}
 document.addEventListener('click',async e=>{
  if(!e.target.closest('#inst'))return;
- if(dp){dp.prompt();try{await dp.userChoice}catch(x){}dp=null;const b=document.getElementById('inst');if(b)b.remove();return}
+ if(dp){dp.prompt();try{await dp.userChoice}catch(x){}dp=null;rmInst();return}
  toast(IOS?(LG?'Tap Share → “Add to Home Screen”.':'Нажми «Поделиться» → «На экран “Домой”».'):(LG?'Open the browser menu (⋮) → “Install app” / “Add to Home screen”.':'Открой меню браузера (⋮) → «Установить приложение» / «Добавить на главный экран».'));
 });
 function save(){try{localStorage.setItem(KEY,JSON.stringify({cart,inv,slots,mode,oneU,tab,act,sel,showDoubles}))}catch(e){}}
