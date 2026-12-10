@@ -401,13 +401,14 @@ const W=[
  {n:['Самодельная граната','Improvised Grenade'],t:20,ci:0,r:{p:15,sh:5,ml:10}},
  {n:['Граната Ф-1','F1 Grenade'],t:20,ci:1,r:{p:30,ml:30}},
  // Рецепт: 4 самодельные гранаты + 2 веревки (12 ткани каждая). Время: 30с + 4×20с гранаты + 2×10с веревки = 130с
- {n:['Самодельный заряд','Improvised Charge'],t:130,ci:2,r:{p:60,sh:20,ml:40,tk:24}},
+ {n:['Самодельный заряд','Improvised Charge'],t:130,ci:2,r:{p:60,sh:20,ml:40,tk:24},rr:{ig:4,rp:2}},
  {n:['Ракета','Rocket'],t:25,d:125,r:{p:50,tr:3,vz:5}},
  {n:['С4','C4'],t:45,d:250,r:{p:100,tk:10,vz:5,tm:2}}
 ];
-const EX={p:15,bt:2,ml:5},EXT=10;
+const EX={p:15,bt:2,ml:5},EXT=10,ROPE={tk:12};
 const BL=[['Самодельные гранаты','Improvised grenades'],['Гранаты Ф-1','F1 grenades'],['Самодельные заряды','Improvised charges'],['Ракеты','Rockets'],['С4','C4']];
-const IT={p:['Порох','Gunpowder'],sera:['Сера','Sulfur'],coal:['Уголь','Charcoal'],ml:['Металлические фрагменты','Metal Fragments'],sh:['Металлолом','Scrap'],tr:['Металлическая труба','Metal Pipe'],bt:['Бутыль топлива','Fuel Bottle'],tk:['Ткань','Cloth'],tm:['Технический мусор','Tech Trash'],vz:['Взрывчатка','Explosives'],mvk:['МВК','HQ Metal'],tarp:['Брезент','Tarp'],eng:['Двигатель','Engine'],sm:['Листовой металл','Sheet Metal'],sk:['Швейный набор','Sewing Kit'],rp:['Веревка','Rope'],sg:['Дорожные знаки','Road Signs'],rb:['Корпус винтовки','Rifle Body'],gr:['Шестерни','Gears'],bl:['Металлическое лезвие','Metal Blade'],gc:['Пустой газовый баллон','Empty Gas Canister'],bn:['Пустая банка из-под фасоли','Empty Bean Can'],sb:['Корпус полуавтоматической винтовки','Semi-Auto Rifle Body'],cam:['Камера видеонаблюдения','CCTV Camera'],sp:['Металлическая пружина','Metal Spring'],pc:['Компьютер наведения','Targeting Computer'],smg:['Корпус пистолета-пулемёта','SMG Body']};
+IMG.i_ig=IMG.x0;
+const IT={ig:['Самодельная граната','Improvised Grenade'],p:['Порох','Gunpowder'],sera:['Сера','Sulfur'],coal:['Уголь','Charcoal'],ml:['Металлические фрагменты','Metal Fragments'],sh:['Металлолом','Scrap'],tr:['Металлическая труба','Metal Pipe'],bt:['Бутыль топлива','Fuel Bottle'],tk:['Ткань','Cloth'],tm:['Технический мусор','Tech Trash'],vz:['Взрывчатка','Explosives'],mvk:['МВК','HQ Metal'],tarp:['Брезент','Tarp'],eng:['Двигатель','Engine'],sm:['Листовой металл','Sheet Metal'],sk:['Швейный набор','Sewing Kit'],rp:['Веревка','Rope'],sg:['Дорожные знаки','Road Signs'],rb:['Корпус винтовки','Rifle Body'],gr:['Шестерни','Gears'],bl:['Металлическое лезвие','Metal Blade'],gc:['Пустой газовый баллон','Empty Gas Canister'],bn:['Пустая банка из-под фасоли','Empty Bean Can'],sb:['Корпус полуавтоматической винтовки','Semi-Auto Rifle Body'],cam:['Камера видеонаблюдения','CCTV Camera'],sp:['Металлическая пружина','Metal Spring'],pc:['Компьютер наведения','Targeting Computer'],smg:['Корпус пистолета-пулемёта','SMG Body']};
 const CP=[
 ['tarp',{tk:7},'Для создания костюма химзащиты требуется водонепроницаемый брезент.','A waterproof tarp is required to make a hazmat suit.'],
 ['tm',{sh:10,mvk:1},'Полезны для крафта продвинутых устройств. Используются при создании ракетной установки, подрывного заряда с таймером, музыкального и торгового автоматов.','Useful for advanced devices: rocket launcher, timed explosive charge, jukebox and vending machine.'],
@@ -500,14 +501,17 @@ function craft(use){
  const hv=k=>Math.max(0,+inv[k]||0),need={};
  const add=(o,m)=>{for(const k in o)need[k]=(need[k]||0)+o[k]*m};
  const cw=use.map((v,i)=>Math.max(0,v-hv('w'+i)));
- cw.forEach((v,i)=>{if(v)add(W[i].r,v)});
+ cw.forEach((v,i)=>{if(v)add(W[i].rr||W[i].r,v)});
+ const igN=need.ig||0,igC=Math.max(0,igN-hv('ig')),rpN=need.rp||0,rpC=Math.max(0,rpN-hv('rp'));
+ if(igC)add(W[0].r,igC);
+ if(rpC)add(ROPE,rpC);
  const vzN=need.vz||0,vzC=Math.max(0,vzN-hv('vz'));
  if(vzC)add(EX,vzC);
  const pN=need.p||0,pC=Math.max(0,pN-hv('p')),ba=Math.ceil(pC/10);
  need.sera=ba*10;need.coal=ba*15;
- return{cw,vzN,vzC,pN,pC,left:ba*10-pC,need,hv};
+ return{cw,igN,igC,rpN,rpC,vzN,vzC,pN,pC,left:ba*10-pC,need,hv};
 }
-function chipsR(o){return '<ul class="pl">'+Object.keys(o).map(r=>'<li'+(r==='vz'?' class="ix"':'')+'><img alt="" src="'+img(r)+'">'+f(o[r])+' '+nm(r)+'</li>').join('')+'</ul>'}
+function chipsR(o){return '<ul class="pl">'+Object.keys(o).map(r=>'<li'+(r==='vz'||r==='ig'||r==='rp'?' class="ix"':'')+'><img alt="" src="'+img(r)+'">'+f(o[r])+' '+nm(r)+'</li>').join('')+'</ul>'}
 function tgHtml(){
  let out='<div class="hd"><h2>'+S(['Что ломаем','What to break'])+'</h2><button class="btn" id="clr">'+S(['Сбросить','Reset'])+'</button></div>';
  SEC.forEach(s=>{
@@ -553,7 +557,9 @@ function invHtml(C){
  if(!C.ks.length)return '';
  const R=craft(C.use),sec=(t,x)=>x?'<div class="lb">'+t+'</div>'+x:'';
  let a='',b='',c='';
- C.use.forEach((v,i)=>{if(v)a+=ic('w'+i,IMG['x'+i],S(W[i].n),v,R.cw[i],1,W[i].r)});
+ C.use.forEach((v,i)=>{if(v)a+=ic('w'+i,IMG['x'+i],S(W[i].n),v,R.cw[i],1,W[i].rr||W[i].r)});
+ if(R.igN)b+=ic('ig',img('ig'),nm('ig'),R.igN,R.igC,1,W[0].r,0,S(['Для самодельных зарядов','For improvised charges']));
+ if(R.rpN)b+=ic('rp',img('rp'),nm('rp'),R.rpN,R.rpC,1,ROPE,0,S(['Для самодельных зарядов','For improvised charges']));
  if(R.vzN)b+=ic('vz',img('vz'),nm('vz'),R.vzN,R.vzC,1,EX);
  if(R.pN){const hs=+inv.sera||0,hc=+inv.coal||0,pr=Math.min(R.pC,10*Math.min(Math.floor(hs/10),Math.floor(hc/15)));
   b+=ic('p',img('p'),nm('p'),R.pN,R.pC,10,{coal:15,sera:10},R.left,(hs||hc)?S(['Из твоих серы и угля выйдет '+f(pr)+' пороха, осталось набрать '+f(R.pC-pr),'Your sulfur and charcoal make '+f(pr)+' gunpowder, '+f(R.pC-pr)+' left to get']):'')}
